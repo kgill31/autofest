@@ -4,36 +4,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import '../models/user_model.dart';
 
 class AuthService {
-
   final FirebaseAuth _auth = FirebaseAuth.instance;
-
-  final FirebaseFirestore _firestore =
-      FirebaseFirestore.instance;
-
-  Future<UserModel?> login(
-      String email,
-      String password,
-      ) async {
-
-    UserCredential credential =
-    await _auth.signInWithEmailAndPassword(
-      email: email.trim(),
-      password: password,
-    );
-
-    User firebaseUser = credential.user!;
-
-    DocumentSnapshot doc=
-        await _firestore
-            .collection("users")
-            .doc(firebaseUser.uid)
-            .get();
-
-    if(doc.exists){
-      return UserModel.fromMap(doc.data() as Map<String,dynamic>, doc.id);
-    }
-    return null;
-  }
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
   Future<UserModel?> signUp({
     required String name,
@@ -42,47 +14,76 @@ class AuthService {
     required String password,
     required String state,
     required String city,
-  }) async{
-    UserCredential credential = await _auth.createUserWithEmailAndPassword(
-        email: email.trim(),
-        password: password
+  }) async {
+    final UserCredential credential =
+    await _auth.createUserWithEmailAndPassword(
+      email: email.trim(),
+      password: password,
     );
-    User firebaseUser = credential.user!;
 
-    UserModel user = UserModel(
+    final User firebaseUser = credential.user!;
+
+    final UserModel user = UserModel(
       uid: firebaseUser.uid,
-      name: name,
-      email: email,
-      phone: phone,
+      name: name.trim(),
+      email: email.trim(),
+      phone: phone.trim(),
       state: state,
       city: city,
       profileImage: '',
     );
+
     await _firestore
-        .collection("users")
+        .collection('users')
         .doc(user.uid)
         .set(user.toMap());
+
     return user;
   }
 
+  Future<UserModel?> login({
+    required String email,
+    required String password,
+  }) async {
+    final UserCredential credential =
+    await _auth.signInWithEmailAndPassword(
+      email: email.trim(),
+      password: password,
+    );
+
+    final User? firebaseUser = credential.user;
+
+    if (firebaseUser == null) {
+      return null;
+    }
+
+    return getCurrentUser();
+  }
+
   Future<UserModel?> getCurrentUser() async {
+    final User? firebaseUser = _auth.currentUser;
 
-    User? firebaseUser = _auth.currentUser;
+    if (firebaseUser == null) {
+      return null;
+    }
 
-    if (firebaseUser == null) return null;
-
-    DocumentSnapshot doc = await _firestore
-        .collection("users")
+    final DocumentSnapshot<Map<String, dynamic>> document =
+    await _firestore
+        .collection('users')
         .doc(firebaseUser.uid)
         .get();
 
-    if (doc.exists) {
-      return UserModel.fromMap(
-        doc.data() as Map<String, dynamic>,
-        doc.id,
-      );
+    if (!document.exists || document.data() == null) {
+      return null;
     }
 
-    return null;
+    return UserModel.fromMap(
+      document.data()!,
+      document.id,
+    );
+  }
+
+  Future<void> logout() async {
+    await _auth.signOut();
   }
 }

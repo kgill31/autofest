@@ -10,17 +10,14 @@ class SplashScreen extends StatefulWidget {
 }
 
 class _SplashScreenState extends State<SplashScreen> {
-
   @override
   void initState() {
     super.initState();
-
-    _checkLogin();
+    _openBrowseScreen();
   }
 
-  Future<void> _checkLogin() async {
-
-    await Future.delayed(const Duration(milliseconds: 900));
+  Future<void> _openBrowseScreen() async {
+    await Future.delayed(const Duration(seconds: 2));
 
     if (!mounted) return;
 
@@ -34,16 +31,10 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
-
     return const Scaffold(
-      backgroundColor: Color(0xFF123047),
-      body: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Icon(Icons.route_rounded, color: Color(0xFFEE6C37), size: 72),
-        SizedBox(height: 14),
-        Text('AUTONEST', style: TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w900, letterSpacing: 2)),
-        SizedBox(height: 8),
-        Text('Your next ride starts here', style: TextStyle(color: Color(0xFFB9CAD3))),
-      ])),
+      body: Center(
+        child: CircularProgressIndicator(),
+      ),
     );
   }
 }
