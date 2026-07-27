@@ -45,19 +45,19 @@ class VehicleModel {
     required this.createdAt,
   });
 
-  factory VehicleModel.fromMap(    //converts a Firestore document into an object(VehicleModel)
+  factory VehicleModel.fromMap(
       Map<String, dynamic> map,
-      String vehicleId,
+      String documentId,
       ) {
     return VehicleModel(
-      vehicleId: vehicleId,
+      vehicleId: documentId,
       ownerId: map['ownerId'] ?? '',
       brand: map['brand'] ?? '',
       model: map['model'] ?? '',
       category: map['category'] ?? '',
-      year: (map['year'] ?? 0).toInt(),
-      price: (map['price'] ?? 0).toInt(),
-      kilometers: (map['kilometers'] ?? 0).toInt(),
+      year: map['year'] ?? 0,
+      price: map['price'] ?? 0,
+      kilometers: map['kilometers'] ?? 0,
       fuel: map['fuel'] ?? '',
       transmission: map['transmission'] ?? '',
       state: map['state'] ?? '',
@@ -65,13 +65,10 @@ class VehicleModel {
       description: map['description'] ?? '',
       isSold: map['isSold'] ?? false,
       imageUrls: List<String>.from(map['imageUrls'] ?? []),
-      createdAt: map['createdAt'] != null
-          ? (map['createdAt'] as Timestamp).toDate()
-          : DateTime.now(),
+      createdAt: (map['createdAt'] as Timestamp).toDate(),
     );
   }
-
-  Map<String, dynamic> toMap() {        //converts the object into a Firestore document
+  Map<String, dynamic> toMap() {
     return {
       'ownerId': ownerId,
       'brand': brand,
@@ -90,4 +87,5 @@ class VehicleModel {
       'createdAt': Timestamp.fromDate(createdAt),
     };
   }
+
 }

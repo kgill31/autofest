@@ -1,4 +1,5 @@
 import 'package:autonest/providers/auth_provider.dart';
+import 'package:autonest/providers/vehicle_provider.dart';
 import 'package:autonest/screens/splash/splash_screen.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
@@ -15,8 +16,16 @@ Future<void> main() async {
   );
 
   runApp(
-    ChangeNotifierProvider(
-      create: (_) => AuthProvider()..tryAutoLogin(),
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(
+          create: (_) => AuthProvider()..tryAutoLogin(),
+        ),
+
+        ChangeNotifierProvider(
+          create: (_) => VehicleProvider(),
+        ),
+      ],
       child: const MyApp(),
     ),
   );
